@@ -14,10 +14,10 @@ namespace StreamDeckSimHub.Installer.Actions
     public class CheckDotnetRuntime : AbstractInstallerAction
     {
         private readonly Regex _dotnetDesktop = new Regex(@"Microsoft.WindowsDesktop.App (\d+\.\d+\.\d+).*", RegexOptions.IgnoreCase);
-        public readonly Version DotnetRequired = new Version(10, 0, 10);
-        private const string BaseUrl = "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.10/";
-        private const string InstallerName = "windowsdesktop-runtime-10.0.10-win-x64.exe";
-        private const string InstallerHash = "a5502261c25ba163f35bca7d50611c195e78b8797b16c5bbf2203fbdfff92c0275d36838a3200c08443d2d23a2f6a867c58093d5c239a60dd798a6596df4dc13";
+        public readonly Version DotnetRequired = new Version(10, 0, 16);
+        private const string BaseUrl = "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/";
+        private const string InstallerName = "windowsdesktop-runtime-10.0.16-win-x64.exe";
+        private const string InstallerHash = "1e4789b5cae57483bf4f2f1e8fe7580e0fec466fb440eefd39230765b2eed77f32bcbe661ca3bc68450446ffb082798c3e628a0388f53096a738a464bf13d58d";
         private readonly string _installerFile = Path.Combine(Path.GetTempPath(), InstallerName);
 
         public override string Name => "Checking .NET Desktop Runtime version";
