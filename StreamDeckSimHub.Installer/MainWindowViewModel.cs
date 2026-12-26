@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2024 Martin Renner
+﻿// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System;
@@ -20,7 +20,7 @@ namespace StreamDeckSimHub.Installer
         private static readonly Brush WarningBrush = Brushes.Orange;
         private static readonly Brush ErrorBrush = Brushes.Red;
 
-        public string Version => ThisAssembly.AssemblyFileVersion;
+        public string Version => ClientVersion.Current;
 
         private ObservableCollection<IInstallerAction> _installerSteps = new ObservableCollection<IInstallerAction>();
 

@@ -12,6 +12,8 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AssemblyName>StreamDeckSimHub</AssemblyName>
+        <Version>0.0.0-dev</Version>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -47,10 +49,10 @@
         <Copy SourceFiles="@(ReactFiles)" DestinationFolder="$(PublishDir)\pi\react\" />
     </Target>
 
-    <Target Name="SetManifestVersionAndBundle" AfterTargets="Publish">
-        <!-- Replace version in manifest.json with the version from nbgv -->
-        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 $(PublishDir)manifest-streamdeck.json $(AssemblyFileVersion)" />
-        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 $(PublishDir)manifest-streamdock.json $(AssemblyFileVersion)" />
+    <Target Name="SetManifestVersionAndBundle" AfterTargets="Publish" DependsOnTargets="GetAssemblyVersion">
+        <!-- The manifests expect a four-component version. -->
+        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 &quot;$(PublishDir)manifest-streamdeck.json&quot; $(FileVersion)" />
+        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 &quot;$(PublishDir)manifest-streamdock.json&quot; $(FileVersion)" />
         <!-- Bundle as Stream Deck plugin -->
         <Exec Command="pwsh -ExecutionPolicy Bypass -File .\Bundle.ps1 $(PublishDir)" />
     </Target>

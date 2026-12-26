@@ -16,7 +16,6 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # avoid shallow clone so nbgv can do its work.
           submodules: true
 
       - name: Setup .NET

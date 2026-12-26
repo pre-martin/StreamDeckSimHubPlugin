@@ -15,8 +15,16 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # avoid shallow clone so nbgv can do its work.
           submodules: true
+
+      - name: Determine release version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw "Expected a release tag such as v2.6.0, got '$env:GITHUB_REF_NAME'."
+          }
+          "number=$($env:GITHUB_REF_NAME.Substring(1))" >> $env:GITHUB_OUTPUT
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -32,25 +40,25 @@ jobs:
         run: npm install -g @elgato/cli
 
       - name: Publish plugin (bundles for Stream Deck and Stream Dock)
-        run: dotnet publish StreamDeckSimHub.Plugin\StreamDeckSimHub.Plugin.csproj -c Release
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: dotnet publish StreamDeckSimHub.Plugin\StreamDeckSimHub.Plugin.csproj -c Release "-p:Version=$env:RELEASE_VERSION"
 
       - name: Build installer
-        run: dotnet build StreamDeckSimHub.Installer\StreamDeckSimHub.Installer.csproj -c Release
-
-      - name: Determine release title
-        id: title
         shell: pwsh
-        run: |
-          $version = "${{ github.ref_name }}" -replace '^v', ''
-          "title=Version $version" >> $env:GITHUB_OUTPUT
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: dotnet build StreamDeckSimHub.Installer\StreamDeckSimHub.Installer.csproj -c Release "-p:Version=$env:RELEASE_VERSION"
 
       - name: Create draft release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
-          name: ${{ steps.title.outputs.title }}
+          name: Version ${{ steps.version.outputs.number }}
           draft: true
+          fail_on_unmatched_files: true
           files: |
             build/net.planetrenner.simhub.streamDeckPlugin
             build/net.planetrenner.simhub-streamdock.zip
-            StreamDeckSimHub.Installer/bin/Release/StreamDeckSimHub.Installer-*.exe
+            StreamDeckSimHub.Installer/bin/Release/StreamDeckSimHub.Installer-v${{ steps.version.outputs.number }}.exe

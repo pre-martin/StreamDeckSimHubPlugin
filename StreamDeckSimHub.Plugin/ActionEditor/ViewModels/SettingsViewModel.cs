@@ -42,7 +42,7 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
 
     [ObservableProperty] private bool _isSettingsOverlayVisible;
 
-    [ObservableProperty] private string _version = "Version " + ThisAssembly.AssemblyFileVersion;
+    [ObservableProperty] private string _version = "Version " + ClientVersion.Current;
     [ObservableProperty] private string _newVersion = string.Empty;
     [ObservableProperty] private Brush _newVersionBrush = Brushes.Transparent;
 
@@ -110,12 +110,11 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             }
         }
 
-        var currentVersion = new Version(ThisAssembly.AssemblyFileVersion);
         if (UpdateStatus.LatestVersionException != null)
         {
             NewVersion = $"Error checking for new version: {UpdateStatus.LatestVersionException.Message}";
         }
-        else if (UpdateStatus.LatestVersion != null && UpdateStatus.LatestVersion > currentVersion)
+        else if (UpdateStatus.LatestVersion > ClientVersion.Release)
         {
             NewVersion = $"New version available: {UpdateStatus.LatestVersion}";
             NewVersionBrush = new SolidColorBrush(Color.FromRgb(170, 80, 80));

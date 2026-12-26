@@ -26,7 +26,7 @@ public partial class App
 
         var localDevMode = IsLocalDevMode();
         _host = Program.CreateHost(localDevMode);
-        logger.Info("Starting StreamDeckSimHub plugin {version}", ThisAssembly.AssemblyFileVersion);
+        logger.Info("Starting StreamDeckSimHub plugin {version}", ClientVersion.Current);
         logger.Debug("Command line arguments: {args}", string.Join(" ", Environment.GetCommandLineArgs()));
     }
 

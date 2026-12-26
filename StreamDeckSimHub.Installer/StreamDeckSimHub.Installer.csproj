@@ -5,11 +5,12 @@
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <AssemblyName>StreamDeckSimHub.Installer</AssemblyName>
+    <Version>0.0.0-dev</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>StreamDeckSimHub.Installer</RootNamespace>
     <!-- Keep the classic output layout (bin\Debug, bin\Release) without a TargetFramework subfolder. -->
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Deterministic>true</Deterministic>
-    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
 
   <ItemGroup>
@@ -68,7 +69,7 @@
   </Target>
 
   <Target Name="RenameInstaller" AfterTargets="Build">
-    <Copy SourceFiles="$(BaseOutputPath)\$(Configuration)\$(AssemblyName).exe" DestinationFiles="$(BaseOutputPath)\$(Configuration)\$(AssemblyName)-v$(BuildVersion3Components).exe" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)$(AssemblyName)-v$(Version).exe" />
   </Target>
 
 </Project>
