@@ -148,7 +148,7 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
         _settings = await ConvertSettings(args.Payload.GetSettings<SettingsDto>(), _sdKeyInfo);
         SubscribeToSettingsChanges();
         _commandItemHandler.Context = Context;
-        _commandItemHandler.Start();
+        await _commandItemHandler.StartAsync();
         await _propertySource.Subscribe(BuiltInProperties.ConnectionConnected, _connectedPropertyChangedReceiver);
         await SubscribeProperties();
         await Render();

@@ -419,11 +419,11 @@ If this field is enabled for at least one command item in the list (regardless o
 
 ====== Disabled
 
-With the field disabled for all command items, the plugin sends a "KeyDown" event for each active Keypress item to Windows, as soon as the Stream Deck key is pressed. When the Stream Deck key is released, a "KeyUp" event is sent for the same list of Keypress items to Windows. This means that the behavior is exactly the same as when you press a key on your keyboard and perhaps hold it down for some longer time. For example, if the active window is an editor, the pressed key is repeated until it is released.
+With the field disabled for all command items, the plugin sends a "KeyDown" event for each active Keypress item to Windows, as soon as the Stream Deck key is pressed. When the Stream Deck key is released, a "KeyUp" event is sent for the same list of Keypress items to Windows.
 
 ====== Enabled
 
-With the field enabled for at least one command item, the plugin has to detect whether the Stream Deck key is pressed for a short or long time. Unfortunately, this can only be detected if the key has been pressed for a certain time.
+With the field enabled for at least one command item, the plugin has to detect whether the Stream Deck key is pressed for a short or long time. Of course, this can only be determined once the button has been held down for a certain amount of time.
 
 Therefore, the behavior is now as follows:
 
@@ -434,6 +434,13 @@ If the key is released before 500 milliseconds have elapsed, this is interpreted
 If 500 milliseconds have elapsed and the key is still held down, this is interpreted as a "long keystroke". The plugin sends "KeyDown" events to Windows, and "KeyUp" events as soon as the key is released.
 
 *Important:* The "KeyDown" events are only sent, when either the Stream Deck key is *released* before 500 milliseconds, or if 500 milliseconds have elapsed. Thus, the target application will not react immediately, when the key is pressed.
+
+[#fieldAutoRepeat]
+===== Field "Auto repeat"
+
+Enable *Auto repeat* on individual Keypress, SimHub Control, or SimHub Role commands under `KeyDown` or `DialDown`. Each activation sends a press followed by a release about 30 milliseconds later. The first pulse starts immediately, then repeats after about 500 milliseconds and roughly every 100 milliseconds while the key or dial is held. Releasing it or leaving the page stops the repetitions.
+
+If the event has a *Long Keypress* command configured, the normal short/long distinction still applies. Short commands run once on release; only eligible long commands start repeating after the 500-millisecond threshold.
 
 ===== Field "Condition"
 
@@ -454,7 +461,11 @@ Both command items are similar, but they are used for different purposes:
 
 See section <<#fieldLongKeypress>> of the "Keypress" command above for details about the behavior of this field. The only difference is, that "Control Pressed" / "Control Released" events are sent for SimHub Controls, and "Start Role" / "Stop Role" events for SimHub Roles.
 
-Note: SimHub has its own detection logic of short and long presses for SimHub Controls (not SimHub Roles). Activating this field for SimHub Controls could be confusing.
+Note: SimHub has its own detection logic of short and long presses for SimHub *Controls* (not SimHub Roles). Either use the SimHub logic (ShortPress, LongPress, ...) or the logic of the Generic Button, but not both at the same time.
+
+===== Field "Auto repeat"
+
+See section <<#fieldAutoRepeat>> of the "Keypress" command above for details about the behavior of this field.
 
 ===== Field "Condition"
 
