@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Martin Renner
+// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.Collections.ObjectModel;
@@ -29,13 +29,25 @@ public class StreamDeckActionViewModel(StreamDeckAction action) : ObservableObje
 /// <summary>
 /// Base ViewModel for all CommandItems
 /// </summary>
-public abstract class CommandItemViewModel(
+public abstract partial class CommandItemViewModel(
     CommandItem model,
     IViewModel parentViewModel,
     StreamDeckAction parentAction) : ItemViewModel(model, parentViewModel), IFlatCommandItemsViewModel
 {
     public StreamDeckAction ParentAction { get; } = parentAction;
 
+    /// <summary>AutoRepeat is only allowed for the same actions that allow long press</summary>
+    public bool AutoRepeatAllowed => IsLongPressAllowed(ParentAction);
+
+    [ObservableProperty]
+    public partial bool AutoRepeat { get; set; } = model.AutoRepeat;
+
+    partial void OnAutoRepeatChanged(bool value)
+    {
+        ((CommandItem)GetModel()).AutoRepeat = value;
+    }
+
+    /// <summary>Is a long press allowed for this action? Only KeyDown and DialDown allow long press.</summary>
     protected static bool IsLongPressAllowed(StreamDeckAction action)
     {
         // Long press is only allowed for KeyDown and DialDown.

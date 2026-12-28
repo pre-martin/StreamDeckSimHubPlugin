@@ -370,6 +370,7 @@ public class SettingsConverter(ImageManager imageManager, NCalcHandler ncalcHand
         if (commandItem != null)
         {
             commandItem.Name = dto.Name;
+            commandItem.AutoRepeat = dto.AutoRepeat;
             commandItem.NCalcConditionHolder = ExpressionToNCalcHolder(dto.ConditionsString, dto.ConditionsShakeItDictionary);
             return commandItem;
         }
@@ -414,6 +415,7 @@ public class SettingsConverter(ImageManager imageManager, NCalcHandler ncalcHand
 
         if (dto != null)
         {
+            dto.AutoRepeat = model.AutoRepeat;
             return dto;
         }
 

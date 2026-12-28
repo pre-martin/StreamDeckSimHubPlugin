@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2025 Martin Renner
+﻿// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.IO.Abstractions.TestingHelpers;
@@ -67,8 +67,10 @@ public class SettingsConverterTest
         Assert.That(((DisplayItemText)newSettings.DisplayItems[1]).Font.FontStyle(), Is.EqualTo(FontStyle.Italic));
         Assert.That(newSettings.CommandItems[StreamDeckAction.KeyDown][0].Name,
             Is.EqualTo(settings.CommandItems[StreamDeckAction.KeyDown][0].Name));
+        Assert.That(newSettings.CommandItems[StreamDeckAction.KeyDown][0].AutoRepeat, Is.True);
         Assert.That(newSettings.CommandItems[StreamDeckAction.DialLeft][0].Name,
             Is.EqualTo(settings.CommandItems[StreamDeckAction.DialLeft][0].Name));
+        Assert.That(newSettings.CommandItems[StreamDeckAction.DialLeft][0].AutoRepeat, Is.False);
         Assert.That(newSettings.CommandItems[StreamDeckAction.TouchTap][0].Name,
             Is.EqualTo(settings.CommandItems[StreamDeckAction.TouchTap][0].Name));
         Assert.That(newSettings.CommandItems[StreamDeckAction.TouchTap][1].Name,
@@ -105,7 +107,7 @@ public class SettingsConverterTest
         settings.DisplayItems.Add(new DisplayItemText { Name = "Text1", Text = "Hello" });
         settings.DisplayItems.Add(new DisplayItemText
             { Name = "Text2", Text = "World", Font = SystemFonts.CreateFont("Arial", 24f, FontStyle.Italic) });
-        settings.CommandItems[StreamDeckAction.KeyDown].Add(new CommandItemKeypress { Name = "Cmd1", Key = "A" });
+        settings.CommandItems[StreamDeckAction.KeyDown].Add(new CommandItemKeypress { Name = "Cmd1", Key = "A", AutoRepeat = true });
         settings.CommandItems[StreamDeckAction.DialLeft].Add(new CommandItemKeypress { Name = "Cmd2", Key = "B" });
         settings.CommandItems[StreamDeckAction.TouchTap]
             .Add(new CommandItemSimHubControl { Name = "Control1", Control = "ControlA" });
