@@ -77,3 +77,19 @@ If you don't want to use the installer, or cannot use it, you can also install t
 == Usage
 
 See documents in folder link:doc/README.adoc["doc"]
+
+[[code-signing-policy]]
+== Code signing policy
+
+Free code signing provided by https://about.signpath.io[SignPath.io], certificate by https://signpath.org[SignPath Foundation].
+
+* Committers and reviewers: https://github.com/pre-martin[Martin Renner]
+* Approvers: https://github.com/pre-martin[Martin Renner]
+
+The plugin executable and the installer are built from this repository by GitHub Actions.
+
+== Privacy policy
+
+* At startup, the plugin queries GitHub for the latest public release. The request does not transmit any user information or plugin settings. See the https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement[GitHub Privacy Statement].
+* When the required .NET Desktop Runtime is missing, the installer downloads it from Microsoft. See the https://privacy.microsoft.com/en-us/privacystatement[Microsoft Privacy Statement].
+* Other than that, the program does not transmit any information to other parties.
