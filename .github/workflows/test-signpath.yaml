@@ -1,0 +1,75 @@
+name: Test SignPath signing
+
+on:
+  push:
+    branches:
+      - chore/signpath-test
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  sign-plugin:
+    runs-on: windows-latest
+    env:
+      TEST_VERSION: '0.0.0'
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish plugin without packaging
+        shell: pwsh
+        run: >-
+          dotnet publish StreamDeckSimHub.Plugin/StreamDeckSimHub.Plugin.csproj -c Release
+          "-p:Version=$env:TEST_VERSION" -p:SkipPluginPackaging=true
+          -o "$env:RUNNER_TEMP/unsigned-plugin"
+
+      - name: Upload unsigned plugin
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-plugin
+          path: ${{ runner.temp }}/unsigned-plugin/StreamDeckSimHub.exe
+          if-no-files-found: error
+
+      - name: Sign plugin with SignPath test certificate
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: StreamDeckSimHubPlugin
+          signing-policy-slug: test-signing
+          artifact-configuration-slug: plugin-exe
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ runner.temp }}/signed-plugin
+          parameters: |
+            version: ${{ toJSON(env.TEST_VERSION) }}
+
+      - name: Inspect returned test signature
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath "$env:RUNNER_TEMP/signed-plugin/StreamDeckSimHub.exe"
+          if ($signature.SignatureType -ne 'Authenticode' -or -not $signature.SignerCertificate -or $signature.Status -eq 'HashMismatch') {
+            throw "Expected an embedded test signature without a hash mismatch: $($signature.StatusMessage)"
+          }
+          # The self-signed test certificate is not trusted by the runner by default.
+          Write-Host "Signer: $($signature.SignerCertificate.Subject)"
+          Write-Host "Signature status: $($signature.Status) ($($signature.StatusMessage))"
+
+      - name: Upload test-signed plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-signed-plugin
+          path: ${{ runner.temp }}/signed-plugin/StreamDeckSimHub.exe
+          if-no-files-found: error
