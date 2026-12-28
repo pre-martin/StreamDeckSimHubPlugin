@@ -5,6 +5,7 @@
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <AssemblyName>StreamDeckSimHub.Installer</AssemblyName>
+    <Product>StreamDeckSimHub</Product>
     <Version>0.0.0-dev</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>StreamDeckSimHub.Installer</RootNamespace>

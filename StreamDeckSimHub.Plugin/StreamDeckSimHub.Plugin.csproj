@@ -49,12 +49,14 @@
         <Copy SourceFiles="@(ReactFiles)" DestinationFolder="$(PublishDir)\pi\react\" />
     </Target>
 
-    <Target Name="SetManifestVersionAndBundle" AfterTargets="Publish" DependsOnTargets="GetAssemblyVersion" Condition="'$(SkipPluginPackaging)' != 'true'">
+    <Target Name="PackagePluginAfterPublish" AfterTargets="Publish" Condition="'$(SkipPluginPackaging)' != 'true'" DependsOnTargets="SetManifestVersionAndBundle" />
+
+    <Target Name="SetManifestVersionAndBundle" DependsOnTargets="GetAssemblyVersion">
         <!-- The manifests expect a four-component version. -->
         <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 &quot;$(PublishDir)manifest-streamdeck.json&quot; $(FileVersion)" />
         <Exec Command="pwsh -ExecutionPolicy Bypass -File .\ReplaceVersion.ps1 &quot;$(PublishDir)manifest-streamdock.json&quot; $(FileVersion)" />
         <!-- Bundle as Stream Deck plugin -->
-        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\Bundle.ps1 $(PublishDir)" />
+        <Exec Command="pwsh -ExecutionPolicy Bypass -File .\Bundle.ps1 &quot;$(PublishDir).&quot;" />
     </Target>
 
     <ItemGroup>

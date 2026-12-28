@@ -27,7 +27,7 @@ try {
 
     New-Item -ItemType Directory -Path $BundleSourceDir -Force | Out-Null
     Write-Host "  - Copying publish files to build directory"
-    Copy-Item -Path "$PublishDir*" -Destination $BundleSourceDir -Recurse -Force
+    Copy-Item -Path (Join-Path $PublishDir '*') -Destination $BundleSourceDir -Recurse -Force
     Write-Host "  - Copying @core icons to build directory"
     Copy-Item -Path ..\Icons -Destination "$BundleSourceDir\images\custom\@core" -Recurse -Force
 

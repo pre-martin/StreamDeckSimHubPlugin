@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  sign-plugin:
+  sign-plugin-and-installer:
     runs-on: windows-latest
     env:
       TEST_VERSION: '0.0.0'
@@ -26,6 +26,14 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install Stream Deck CLI
+        run: npm install -g @elgato/cli
 
       - name: Publish plugin without packaging
         shell: pwsh
@@ -56,7 +64,7 @@ jobs:
           parameters: |
             version: ${{ toJSON(env.TEST_VERSION) }}
 
-      - name: Inspect returned test signature
+      - name: Inspect plugin test signature
         shell: pwsh
         run: |
           $signature = Get-AuthenticodeSignature -LiteralPath "$env:RUNNER_TEMP/signed-plugin/StreamDeckSimHub.exe"
@@ -72,4 +80,54 @@ jobs:
         with:
           name: test-signed-plugin
           path: ${{ runner.temp }}/signed-plugin/StreamDeckSimHub.exe
+          if-no-files-found: error
+
+      - name: Package signed plugin
+        shell: pwsh
+        run: |
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/signed-plugin/StreamDeckSimHub.exe" -Destination "$env:RUNNER_TEMP/unsigned-plugin/StreamDeckSimHub.exe"
+          dotnet msbuild StreamDeckSimHub.Plugin/StreamDeckSimHub.Plugin.csproj -t:SetManifestVersionAndBundle `
+            -p:Configuration=Release "-p:Version=$env:TEST_VERSION" "-p:PublishDir=$env:RUNNER_TEMP/unsigned-plugin/"
+
+      - name: Build installer with signed plugin
+        shell: pwsh
+        run: dotnet build StreamDeckSimHub.Installer/StreamDeckSimHub.Installer.csproj -c Release "-p:Version=$env:TEST_VERSION"
+
+      - name: Upload unsigned installer
+        id: unsigned-installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: StreamDeckSimHub.Installer/bin/Release/StreamDeckSimHub.Installer-v${{ env.TEST_VERSION }}.exe
+          if-no-files-found: error
+
+      - name: Sign installer with SignPath test certificate
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: StreamDeckSimHubPlugin
+          signing-policy-slug: test-signing
+          artifact-configuration-slug: installer-exe
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ runner.temp }}/signed-installer
+          parameters: |
+            version: ${{ toJSON(env.TEST_VERSION) }}
+
+      - name: Inspect installer test signature
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath "$env:RUNNER_TEMP/signed-installer/StreamDeckSimHub.Installer-v$env:TEST_VERSION.exe"
+          if ($signature.SignatureType -ne 'Authenticode' -or -not $signature.SignerCertificate -or $signature.Status -eq 'HashMismatch') {
+            throw "Expected an embedded test signature without a hash mismatch: $($signature.StatusMessage)"
+          }
+          Write-Host "Signer: $($signature.SignerCertificate.Subject)"
+          Write-Host "Signature status: $($signature.Status) ($($signature.StatusMessage))"
+
+      - name: Upload test-signed installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-signed-installer
+          path: ${{ runner.temp }}/signed-installer/StreamDeckSimHub.Installer-v${{ env.TEST_VERSION }}.exe
           if-no-files-found: error
