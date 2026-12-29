@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2025 Martin Renner
+﻿// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.Collections.ObjectModel;
@@ -57,22 +57,31 @@ public partial class Settings : ObservableObject
 
             SettingsChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayItems)));
         };
-        
+
         BlinkOverride.PropertyChanged += (sender, a) => SettingsChanged?.Invoke(sender, a);
-        
+
         foreach (var action in ModelDefinitions.GetCommandItemActions())
         {
             CommandItems[action] = [];
             CommandItems[action].CollectionChanged += (_, args) =>
             {
-                if (args is { Action: NotifyCollectionChangedAction.Add, NewItems: not null })
+                if (args.Action != NotifyCollectionChangedAction.Move)
                 {
-                    // Register on PropertyChanged of child CommandItems, so that we can propagate these changes
-                    foreach (var item in args.NewItems)
+                    // A command can move between groups; only the current group forwards its changes.
+                    if (args.OldItems != null)
                     {
-                        if (item is CommandItem commandItem)
+                        foreach (CommandItem item in args.OldItems)
                         {
-                            commandItem.PropertyChanged += (sender, a) => SettingsChanged?.Invoke(sender, a);
+                            item.PropertyChanged -= OnCommandItemChanged;
+                        }
+                    }
+                    if (args.NewItems != null)
+                    {
+                        foreach (CommandItem item in args.NewItems)
+                        {
+                            // Reordering a group clears and re-adds its items. Clear does not supply OldItems.
+                            item.PropertyChanged -= OnCommandItemChanged;
+                            item.PropertyChanged += OnCommandItemChanged;
                         }
                     }
                 }
@@ -80,6 +89,11 @@ public partial class Settings : ObservableObject
                 SettingsChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandItems)));
             };
         }
+    }
+
+    private void OnCommandItemChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        SettingsChanged?.Invoke(sender, args);
     }
 
     partial void OnBlinkOverrideChanged(BlinkOverride value)

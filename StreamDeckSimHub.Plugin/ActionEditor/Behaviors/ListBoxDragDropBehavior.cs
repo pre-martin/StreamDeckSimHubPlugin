@@ -49,6 +49,9 @@ public class ListBoxDragDropBehavior : Behavior<ListBox>
         set => SetValue(OnItemDroppedProperty, value);
     }
 
+    /// <summary>Targets that always place the dragged item after themselves, such as group headers.</summary>
+    public Predicate<object>? InsertAfterTarget { get; set; }
+
     /// Attached property to mark an element as a drag handle. Drag and drop will only start if the mouse is pressed on an element with this property set to true.
     public static readonly DependencyProperty IsDragHandleProperty = DependencyProperty.RegisterAttached("IsDragHandle", typeof(bool), typeof(ListBoxDragDropBehavior), new PropertyMetadata(false));
 
@@ -210,10 +213,15 @@ public class ListBoxDragDropBehavior : Behavior<ListBox>
         if (targetElement == null) return;
 
         var targetItem = targetElement.DataContext;
+        if (CanDropFunc != null && !CanDropFunc(data, targetItem)) return;
 
         // Get the source and target indices
         var sourceIndex = AssociatedObject.Items.IndexOf(data);
         var targetIndex = AssociatedObject.Items.IndexOf(targetItem);
+        if (sourceIndex > targetIndex && InsertAfterTarget?.Invoke(targetItem) == true)
+        {
+            targetIndex++;
+        }
 
         // Don't do anything if dropping onto itself
         if (sourceIndex == targetIndex) return;
@@ -301,7 +309,7 @@ public class ListBoxDragDropBehavior : Behavior<ListBox>
 
             // Determine where WPF will insert the dragged item, which depends on the drag direction
             bool insertAfter;
-            if (targetItemIndex > _draggedItemIndex) insertAfter = true;
+            if (InsertAfterTarget?.Invoke(targetItem.DataContext) == true || targetItemIndex > _draggedItemIndex) insertAfter = true;
             else if (targetItemIndex < _draggedItemIndex) insertAfter = false;
             // Dragging onto self - use the vertical middle point to show the adorner either above or below.
             else insertAfter = position.Y > targetTopAbsolute + targetBounds.Height / 2;

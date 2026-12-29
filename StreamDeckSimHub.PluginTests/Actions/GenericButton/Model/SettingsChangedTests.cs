@@ -1,8 +1,9 @@
-﻿// Copyright (C) 2025 Martin Renner
+﻿// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.ComponentModel;
 using StreamDeckSimHub.Plugin.Actions.GenericButton.Model;
+using StreamDeckSimHub.Plugin.Actions.Model;
 using StreamDeckSimHub.Plugin.PropertyLogic;
 using StreamDeckSimHub.Plugin.Tools;
 
@@ -53,5 +54,34 @@ public class SettingsChangedTests
         // Add a condition just as the viewmodel would do (see DisplayItemValeViewModel.cs#OnPropertyStringChanged)
         _ncalcHandler.UpdateNCalcHolder("1", ((DisplayItemValue)settings.DisplayItems[0]).NCalcPropertyHolder);
         Assert.That(lastArgs, Is.Not.Null);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void TestReorderedOrMovedCommandItemRaisesOneChangeEvent(bool reorderWithinGroup)
+    {
+        var settings = new Settings { KeySize = StreamDeckKeyInfoBuilder.DefaultKeyInfo.KeySize };
+        var command = CommandItemKeypress.Create();
+        settings.CommandItems[StreamDeckAction.KeyDown].Add(command);
+        if (reorderWithinGroup)
+        {
+            settings.CommandItems[StreamDeckAction.KeyDown].Clear();
+            settings.CommandItems[StreamDeckAction.KeyDown].Add(command);
+        }
+        else
+        {
+            settings.CommandItems[StreamDeckAction.KeyDown].Remove(command);
+            settings.CommandItems[StreamDeckAction.DialDown].Add(command);
+        }
+
+        var propertyChanges = 0;
+        settings.SettingsChanged += (sender, args) =>
+        {
+            if (ReferenceEquals(sender, command) && args.PropertyName == nameof(command.Name)) propertyChanges++;
+        };
+
+        command.Name = "Renamed command";
+
+        Assert.That(propertyChanges, Is.EqualTo(1));
     }
 }

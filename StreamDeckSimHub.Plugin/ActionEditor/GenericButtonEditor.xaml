@@ -182,7 +182,7 @@
                                     <Image Source="{StaticResource DiDeleteRounded}" Height="16" />
                                 </Button>
                                 <TextBlock Grid.Column="4" Text="☰" FontSize="16" Cursor="SizeAll" HorizontalAlignment="Right"
-                                           ToolTip="Drag to reorder"
+                                           ToolTip="Drag to reorder or move to another command group"
                                            behaviors:ListBoxDragDropBehavior.IsDragHandle="True" />
                             </Grid>
                         </DataTemplate>
