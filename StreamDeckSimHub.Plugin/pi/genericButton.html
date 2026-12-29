@@ -24,6 +24,17 @@
         <div class="sdpi-item-label">Button Name</div>
         <input class="sdpi-item-value" id="name" readonly>
     </div>
+
+    <div class="sdpi-item">
+        <div class="sdpi-item-label">Clipboard</div>
+        <button type="button" onclick="transferSettings('copySettings')" class="sdpi-item-value">Copy</button>
+        <button type="button" onclick="transferSettings('pasteSettings')" class="sdpi-item-value">Paste</button>
+    </div>
+
+    <div class="sdpi-item hidden" id="clipboard-status-row">
+        <div class="sdpi-item-label empty"></div>
+        <div class="sdpi-item-value" id="clipboard-status" role="status"></div>
+    </div>
 </div>
 
 <script src="libs/js/constants.js"></script>

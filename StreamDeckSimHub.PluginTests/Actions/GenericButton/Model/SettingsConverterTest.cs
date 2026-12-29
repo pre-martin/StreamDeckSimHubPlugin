@@ -98,6 +98,23 @@ public class SettingsConverterTest
         Assert.That(settings.CommandItems[StreamDeckAction.DialLeft].Count, Is.EqualTo(0));
     }
 
+    [TestCase("invalid json", "{}")]
+    [TestCase("null", "{}")]
+    [TestCase("[null]", "{}")]
+    [TestCase("[]", "{\"DialDown\":null}")]
+    public void TestStrictConversionRejectsInvalidItems(string displayItems, string commandItems)
+    {
+        var dto = new SettingsDto
+        {
+            Name = "Clipboard settings",
+            KeySize = new SizeDto { Width = 140, Height = 100 },
+            DisplayItemsString = displayItems,
+            CommandItemsString = commandItems
+        };
+
+        Assert.Throws<System.Text.Json.JsonException>(() => _converter.SettingsToModel(dto, StreamDeckKeyInfoBuilder.DefaultKeyInfo, strict: true));
+    }
+
     private Settings BuildSettings()
     {
         var settings = new Settings

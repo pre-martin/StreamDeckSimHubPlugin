@@ -19,6 +19,8 @@ using StreamDeckSimHub.Plugin.Actions.GenericButton.Renderer;
 using StreamDeckSimHub.Plugin.PropertyLogic;
 using StreamDeckSimHub.Plugin.SimHub;
 using StreamDeckSimHub.Plugin.Tools;
+using Application = System.Windows.Application;
+using Clipboard = System.Windows.Clipboard;
 using StreamDeckAction = StreamDeckSimHub.Plugin.Actions.Model.StreamDeckAction;
 
 namespace StreamDeckSimHub.Plugin.Actions.GenericButton;
@@ -26,9 +28,10 @@ namespace StreamDeckSimHub.Plugin.Actions.GenericButton;
 /// <summary>
 /// Completely customizable button.
 /// </summary>
-[StreamDeckAction("net.planetrenner.simhub.generic-button")]
+[StreamDeckAction(GenericButtonAction.ActionId)]
 public class GenericButtonAction : StreamDeckAction<SettingsDto>
 {
+    private const string ActionId = "net.planetrenner.simhub.generic-button";
     private readonly SettingsConverter _settingsConverter;
     private readonly ItemScaler _itemScaler;
     private readonly ImageManager _imageManager;
@@ -47,6 +50,7 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
     private bool _simHubConnected;
     private bool _dependsOnSimHubConnection;
     private readonly HashSet<string> _subscribedProperties = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SemaphoreSlim _settingsGate = new(1, 1);
     private CancellationTokenSource _settingsChangedDebounceCts = new();
 
     public GenericButtonAction(
@@ -70,16 +74,25 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
         _commandItemHandler = new CommandItemHandler(simHubConnection, new KeyboardUtils());
     }
 
-    private void SubscribeToSettingsChanges()
+    private void ReplaceSettings(Settings? settings)
     {
         if (_settings != null)
         {
-            _settings.SettingsChanged += OnSettingsChanged;
+            _settings.SettingsChanged -= OnSettingsChanged;
+        }
+
+        _settings = settings;
+        if (settings != null)
+        {
+            settings.SettingsChanged += OnSettingsChanged;
         }
     }
 
     private async void OnSettingsChanged(object? sender, PropertyChangedEventArgs args)
     {
+        var settings = _settings;
+        if (settings == null) return;
+
         try
         {
             // Special handling for DisplayItemImage.RelativePath: When the property changes, we update the Image in this central location.
@@ -99,15 +112,16 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
                 try
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(800), token);
-                    if (!token.IsCancellationRequested)
+                    await _settingsGate.WaitAsync(token);
+                    try
                     {
-                        if (_settings != null)
-                        {
-                            Logger.LogDebug("({coords}) Settings changed: sender={sender}, property={prop}",
-                                _coordinates, sender, args.PropertyName);
-                            var settingsDto = _settingsConverter.SettingsToDto(_settings);
-                            await SetSettingsAsync(settingsDto, token);
-                        }
+                        // A paste may have replaced this model while the editor save was waiting.
+                        if (token.IsCancellationRequested || !ReferenceEquals(_settings, settings)) return;
+
+                        Logger.LogDebug("({coords}) Settings changed: sender={sender}, property={prop}",
+                            _coordinates, sender, args.PropertyName);
+                        var settingsDto = _settingsConverter.SettingsToDto(settings);
+                        await SetSettingsAsync(settingsDto, token);
 
                         // Settings.Name: no subscriptions change, no rendering needed.
                         if (sender is Settings && args.PropertyName == nameof(Settings.Name)) return;
@@ -122,6 +136,10 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
                         if (sender is CommandItem) return;
 
                         await Render();
+                    }
+                    finally
+                    {
+                        _settingsGate.Release();
                     }
                 }
                 catch (TaskCanceledException)
@@ -145,8 +163,7 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
         _buttonRenderer.SetCoordinates(_coordinates);
 
         _sdKeyInfo = StreamDeckKeyInfoBuilder.Build(StreamDeck.Info, args.Device, args.Payload.Controller);
-        _settings = await ConvertSettings(args.Payload.GetSettings<SettingsDto>(), _sdKeyInfo);
-        SubscribeToSettingsChanges();
+        ReplaceSettings(await ConvertSettings(args.Payload.GetSettings<SettingsDto>(), _sdKeyInfo));
         _commandItemHandler.Context = Context;
         await _commandItemHandler.StartAsync();
         await _propertySource.Subscribe(BuiltInProperties.ConnectionConnected, _connectedPropertyChangedReceiver);
@@ -165,27 +182,41 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
 
         PeriodicBackgroundService.Tick -= OnTick;
 
-        _actionEditorManager.RemoveGenericButtonEditor(Context);
-        await _commandItemHandler.Stop();
-        await _propertySource.Unsubscribe(BuiltInProperties.ConnectionConnected, _connectedPropertyChangedReceiver);
-        await UnsubscribeProperties();
+        await _settingsGate.WaitAsync();
+        try
+        {
+            _actionEditorManager.RemoveGenericButtonEditor(Context);
+            await _commandItemHandler.Stop();
+            await _propertySource.Unsubscribe(BuiltInProperties.ConnectionConnected, _connectedPropertyChangedReceiver);
+            await UnsubscribeProperties();
+        }
+        finally
+        {
+            _settingsGate.Release();
+        }
 
         await base.OnWillDisappear(args);
     }
 
     protected override async Task OnDidReceiveSettings(ActionEventArgs<ActionPayload> args)
     {
-        // Should not get called, because we have no PropertyInspector. Implementation is the same as in OnWillAppear, but
-        // we can omit the code for the StreamDeckKeyInfo.
-
         Logger.LogInformation("({coords}) OnDidReceiveSettings", args.Payload.Coordinates);
-        _isVisible = true;
-        _coordinates = args.Payload.Coordinates;
 
-        _settings = await ConvertSettings(args.Payload.GetSettings<SettingsDto>(), _sdKeyInfo!);
-        SubscribeToSettingsChanges();
-        await SubscribeProperties();
-        await Render();
+        await _settingsGate.WaitAsync();
+        try
+        {
+            if (_isVisible && _sdKeyInfo != null)
+            {
+                _coordinates = args.Payload.Coordinates;
+                ReplaceSettings(await ConvertSettings(args.Payload.GetSettings<SettingsDto>(), _sdKeyInfo));
+                await SubscribeProperties();
+                await Render();
+            }
+        }
+        finally
+        {
+            _settingsGate.Release();
+        }
 
         await base.OnDidReceiveSettings(args);
     }
@@ -247,20 +278,123 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
     [PropertyInspectorMethod("openEditor")]
     public void OpenEditor()
     {
-        if (_settings != null)
+        Application.Current.Dispatcher.Invoke(() =>
         {
-            Logger.LogInformation("Opening editor ({coords}) for {uuid}", _coordinates, Context);
-            _actionEditorManager.ShowGenericButtonEditor(Context, _settings);
+            if (_isVisible && _settings != null)
+            {
+                Logger.LogInformation("Opening editor ({coords}) for {uuid}", _coordinates, Context);
+                _actionEditorManager.ShowGenericButtonEditor(Context, _settings);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Copies the current Generic Button settings to the Windows clipboard.
+    /// </summary>
+    [PropertyInspectorMethod("copySettings")]
+    public async Task CopySettings()
+    {
+        string status;
+        await _settingsGate.WaitAsync();
+        try
+        {
+            status = await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (!_isVisible || _settings == null) return "Generic Button is not available.";
+
+                var settings = _settingsConverter.SettingsToDto(_settings);
+                Clipboard.SetText(JsonConvert.SerializeObject(new ClipboardSettings(ActionId, settings)));
+                return "Copied to clipboard.";
+            });
         }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "({coords}) Could not copy Generic Button settings", _coordinates);
+            status = "Could not copy settings to the clipboard.";
+        }
+        finally
+        {
+            _settingsGate.Release();
+        }
+
+        await SendToPropertyInspectorAsync(new { message = "clipboardResult", status });
+    }
+
+    /// <summary>
+    /// Replaces the selected Generic Button settings with those from the Windows clipboard.
+    /// </summary>
+    [PropertyInspectorMethod("pasteSettings")]
+    public async Task PasteSettings()
+    {
+        const string invalidClipboard = "Clipboard does not contain valid Generic Button settings.";
+        string status;
+        string? name = null;
+        await _settingsGate.WaitAsync();
+        try
+        {
+            if (!_isVisible || _sdKeyInfo == null || _settings == null)
+            {
+                status = "Generic Button is not available.";
+            }
+            else if (await ReadClipboardSettingsAsync() is not { } dto)
+            {
+                status = invalidClipboard;
+            }
+            else
+            {
+                var settings = await ConvertSettings(dto, _sdKeyInfo, isPaste: true);
+                name = settings.Name;
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    ReplaceSettings(settings);
+                    _actionEditorManager.RemoveGenericButtonEditor(Context);
+                });
+                await SubscribeProperties();
+                await Render();
+                status = "Settings pasted.";
+            }
+        }
+        catch (Exception e) when (e is JsonException or System.Text.Json.JsonException)
+        {
+            status = invalidClipboard;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "({coords}) Could not paste Generic Button settings", _coordinates);
+            status = name == null
+                ? "Could not paste settings from the clipboard."
+                : "Settings saved, but the button could not be refreshed.";
+        }
+        finally
+        {
+            _settingsGate.Release();
+        }
+
+        await SendToPropertyInspectorAsync(new { message = "clipboardResult", status, name });
     }
 
     #endregion
 
-    private async Task<Settings> ConvertSettings(SettingsDto dto, StreamDeckKeyInfo sdKeyInfo)
+    private static async Task<SettingsDto?> ReadClipboardSettingsAsync()
+    {
+        var text = await Application.Current.Dispatcher.InvokeAsync(Clipboard.GetText);
+        if (string.IsNullOrWhiteSpace(text)) return null;
+
+        var clipboardSettings = JsonConvert.DeserializeObject<ClipboardSettings>(text);
+        if (clipboardSettings?.Action != ActionId) return null;
+
+        var dto = clipboardSettings.Settings;
+        return dto is { Name: not null, KeySize: { Width: > 0, Height: > 0 }, BlinkOverride: not null }
+            && !string.IsNullOrWhiteSpace(dto.DisplayItemsString) && !string.IsNullOrWhiteSpace(dto.CommandItemsString)
+            ? dto
+            : null;
+    }
+
+    private async Task<Settings> ConvertSettings(SettingsDto dto, StreamDeckKeyInfo sdKeyInfo, bool isPaste = false)
     {
         Logger.LogInformation("({coords}) Loading settings model", _coordinates);
-        var settings = _settingsConverter.SettingsToModel(dto, sdKeyInfo);
-        var settingsModified = _settingsConverter.SettingsModified;
+        var settings = _settingsConverter.SettingsToModel(dto, sdKeyInfo, strict: isPaste);
+        var settingsModified = isPaste || _settingsConverter.SettingsModified;
 
         if (settings.KeySize == Settings.NewActionKeySize)
         {
@@ -484,6 +618,13 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
             await Render();
         }
     }
+
+    private sealed record ClipboardSettings(
+        [property: JsonProperty("action", Required = Required.Always)]
+        string Action,
+        [property: JsonProperty("settings", Required = Required.Always)]
+        SettingsDto Settings
+    );
 
     [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class DialLayout

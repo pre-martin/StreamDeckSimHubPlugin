@@ -31,6 +31,18 @@ Commands can be bound to condition expressions, so they only run when specific c
 
 == UI Overview
 
+=== Property Inspector
+
+image:Property-Inspector.png[Property Inspector]
+
+Due to its limited capabilities, the Property Inspector doesn't offer any configuration options - the Generic Button is configured in the "Generic Button Editor" (see below).
+
+If a "Button Name" is assigned in the editor, it will be displayed here - read-only.
+
+The Stream Deck software allows to copy and paste actions via the context menu of an action, but only from Key to Key or from Dial to Dial. Since the Generic Button supports both Keys and Dials, you must use the specific "Copy" and "Paste" buttons here if you want to copy from a Key to a Dial or vice versa. For "Paste" to work, there must already be a Generic Button at the target position. Its settings will be *completely overwritten* by "Paste".
+
+=== Generic Button Editor
+
 The editor consists of three main sections:
 
 image:Generic-Button-Editor.png[Generic Button Editor]
@@ -39,7 +51,7 @@ image:Generic-Button-Editor.png[Generic Button Editor]
 2. *Command Configuration* in the lower-left corner
 3. *Detail Area* on the right side
 
-=== Display Configuration
+==== Display Configuration
 
 This list in the upper-left corner of the editor contains all items that can be displayed on the button. You can
 
@@ -51,7 +63,7 @@ The order of the items is important, as the items are rendered in the order they
 
 Each item can be configured to show or hide based on condition expressions.
 
-=== Command Configuration
+==== Command Configuration
 
 This list in the lower-left corner of the editor contains all commands that can be executed by the button. The list always contains all possible events, but if you assign the Generic Button to a Stream Deck Key, only "KeyDown" will actually be executed. The same applies to Stream Deck Dials, where only the "Dial" and "Touch" events are executed.
 
@@ -61,7 +73,7 @@ The order is again important, as commands are executed in the order they appear 
 
 Each command can be configured to run only when a condition expression is met.
 
-=== Detail Area
+==== Detail Area
 
 The detail area allows to configure the selected display or command item.
 
