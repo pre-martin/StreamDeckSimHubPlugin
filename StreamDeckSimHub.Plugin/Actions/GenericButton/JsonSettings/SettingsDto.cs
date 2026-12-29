@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Martin Renner
+// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using Newtonsoft.Json;
@@ -43,16 +43,36 @@ public class SettingsDto
     /// <summary>
     /// see <see cref="SerializeItemsToStrings"/> for details.
     /// </summary>
-    public void DeserializeItemsFromStrings()
+    /// <param name="strict">
+    /// If "true", the method will throw an exception if any null items are found.
+    /// This can be used for deserializing from copy and paste.
+    /// </param>
+    public void DeserializeItemsFromStrings(bool strict = false)
     {
         if (!string.IsNullOrEmpty(DisplayItemsString))
         {
-            DisplayItems = JsonSerializer.Deserialize<List<DisplayItemDto>>(DisplayItemsString) ?? [];
+            var displayItems = JsonSerializer.Deserialize<List<DisplayItemDto>>(DisplayItemsString);
+            if (strict && HasNullItems(displayItems))
+            {
+                throw new System.Text.Json.JsonException("Invalid Generic Button display items.");
+            }
+            DisplayItems = displayItems ?? [];
         }
 
         if (!string.IsNullOrEmpty(CommandItemsString))
         {
-            CommandItems = JsonSerializer.Deserialize<Dictionary<string, List<CommandItemDto>>>(CommandItemsString) ?? [];
+            var commandItems = JsonSerializer.Deserialize<Dictionary<string, List<CommandItemDto>>>(CommandItemsString);
+            if (strict && (commandItems == null || commandItems.Values.Any(HasNullItems<CommandItemDto>)))
+            {
+                throw new System.Text.Json.JsonException("Invalid Generic Button command items.");
+            }
+            CommandItems = commandItems ?? [];
         }
+    }
+
+    // JSON can supply null entries even when the DTO declares non-nullable items.
+    private static bool HasNullItems<T>(IEnumerable<T?>? items) where T : class
+    {
+        return items == null || items.Any(item => item == null);
     }
 }

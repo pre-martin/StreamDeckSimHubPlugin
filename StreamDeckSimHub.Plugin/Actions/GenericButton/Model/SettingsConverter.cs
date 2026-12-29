@@ -25,14 +25,14 @@ public class SettingsConverter(ImageManager imageManager, NCalcHandler ncalcHand
     /// </summary>
     public bool SettingsModified { get; private set; }
 
-    public Settings SettingsToModel(SettingsDto dto, StreamDeckKeyInfo keyInfo)
+    public Settings SettingsToModel(SettingsDto dto, StreamDeckKeyInfo keyInfo, bool strict = false)
     {
         SettingsModified = false;
         try
         {
-            dto.DeserializeItemsFromStrings();
+            dto.DeserializeItemsFromStrings(strict);
         }
-        catch (Exception e)
+        catch (Exception e) when (!strict)
         {
             Logger.Error(e, "Failed to deserialize items from strings in SettingsDto (Name=\"{0}\")", dto.Name);
         }
