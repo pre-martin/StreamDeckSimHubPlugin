@@ -54,7 +54,9 @@ public partial class GenericButtonEditor
             .FirstOrDefault();
         if (commandItemsBehavior != null)
         {
-            commandItemsBehavior.CanDropFunc = CanDropCommandItem;
+            commandItemsBehavior.CanDropFunc = (draggedItem, targetItem) =>
+                draggedItem is CommandItemViewModel && targetItem is CommandItemViewModel or StreamDeckActionViewModel;
+            commandItemsBehavior.InsertAfterTarget = targetItem => targetItem is StreamDeckActionViewModel;
             commandItemsBehavior.OnItemDropped = OnCommandItemDropped;
         }
     }
@@ -156,29 +158,13 @@ public partial class GenericButtonEditor
     }
 
     /// <summary>
-    /// Validates if a CommandItem can be dropped on a target item.
-    /// CommandItems can only be dropped on other CommandItems within the same StreamDeckAction group.
-    /// </summary>
-    private bool CanDropCommandItem(object draggedItem, object targetItem)
-    {
-        // If both are CommandItems, check if they're in the same StreamDeckAction group
-        if (draggedItem is CommandItemViewModel draggedCommandItem && targetItem is CommandItemViewModel targetCommandItem)
-        {
-            return draggedCommandItem.ParentAction == targetCommandItem.ParentAction;
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Handles the drop operation for CommandItems, updating the order in the view model and underlying model.
     /// </summary>
     private void OnCommandItemDropped(object draggedItem, object targetItem, int sourceIndex, int targetIndex)
     {
         if (draggedItem is not CommandItemViewModel commandItem) return;
 
-        ((SettingsViewModel)DataContext).FlatCommandItems.Move(sourceIndex, targetIndex);
-        ((SettingsViewModel)DataContext).UpdateCommandItemsOrder(commandItem.ParentAction);
+        ((SettingsViewModel)DataContext).MoveCommandItem(commandItem, (IFlatCommandItemsViewModel)targetItem, sourceIndex, targetIndex);
     }
 
     /// <summary>

@@ -262,7 +262,7 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             FlatCommandItems.First(item => item is StreamDeckActionViewModel actionVm && actionVm.Action == action);
         // ... and skip all CommandItems - until we reach the next action element or the end. We have to insert right before.
         var index = FlatCommandItems.IndexOf(actionElement) + 1;
-        while (index < FlatCommandItems.Count - 1 && FlatCommandItems[index] is CommandItemViewModel)
+        while (index < FlatCommandItems.Count && FlatCommandItems[index] is CommandItemViewModel)
         {
             index++;
         }
@@ -405,14 +405,32 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
     }
 
     /// <summary>
-    /// Updates the underlying model when CommandItems are reordered within a StreamDeckAction
+    /// Moves a CommandItem and updates the model to match the order of the destination group.
     /// </summary>
-    public void UpdateCommandItemsOrder(StreamDeckAction action)
+    public void MoveCommandItem(CommandItemViewModel itemToMove, IFlatCommandItemsViewModel target, int sourceIndex, int destinationIndex)
     {
+        var targetAction = target switch
+        {
+            StreamDeckActionViewModel header => header.Action,
+            CommandItemViewModel command => command.ParentAction,
+            _ => throw new ArgumentException("Invalid command drop target.", nameof(target))
+        };
+
+        FlatCommandItems.Move(sourceIndex, destinationIndex);
+        if (itemToMove.ParentAction != targetAction)
+        {
+            // The item was moved to a different action group. Update the underlying model accordingly.
+            var commandItem = (CommandItem)itemToMove.GetModel();
+            var movedItem = CommandItemToViewModel(commandItem, targetAction);
+            _settings.CommandItems[itemToMove.ParentAction].Remove(commandItem);
+            FlatCommandItems[destinationIndex] = movedItem;
+            SelectedFlatCommandItem = movedItem;
+        }
+
         // Find all CommandItemViewModel instances for this action in the FlatCommandItems collection
         var commandItemVms = FlatCommandItems
             .OfType<CommandItemViewModel>()
-            .Where(vm => vm.ParentAction == action)
+            .Where(vm => vm.ParentAction == targetAction)
             .ToList();
 
         // Create a new list with the items in the new order
@@ -422,7 +440,7 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             .ToList()!;
 
         // Update the list in the dictionary (maintaining the reference)
-        var existingList = _settings.CommandItems[action];
+        var existingList = _settings.CommandItems[targetAction];
         existingList.Clear();
         foreach (var item in newList)
         {
