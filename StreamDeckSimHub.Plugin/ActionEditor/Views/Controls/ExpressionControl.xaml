@@ -33,36 +33,50 @@
                      ToolTip="{Binding ExpressionToolTip}" />
             <Expander>
                 <Expander.Header>
-                    <TextBlock>Click to show/hide ShakeIt legend</TextBlock>
+                    <TextBlock>Click to show/hide ShakeIt controls</TextBlock>
                 </Expander.Header>
                 <Expander.Content>
-                    <ItemsControl ItemsSource="{Binding ShakeItLegend}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}" FontFamily="Courier New" Margin="10, 0, 0, 0" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding ShakeItLegend}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="Courier New" Margin="10, 0, 0, 0" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Button Content="ShakeIt Bass Browser" Width="140" Click="ShakeItBrowser_OnClick" CommandParameter="Bass" />
+                            <Button Content="ShakeIt Motors Browser" Width="140" Click="ShakeItBrowser_OnClick" CommandParameter="Motors"
+                                    Margin="10,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
                 </Expander.Content>
             </Expander>
-            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                <Button Content="ShakeIt Bass Browser" Width="140" Click="ShakeItBrowser_OnClick" CommandParameter="Bass" />
-                <Button Content="ShakeIt Motors Browser" Width="140" Click="ShakeItBrowser_OnClick" CommandParameter="Motors"
-                        Margin="10,0,0,0" />
-            </StackPanel>
 
+            <!-- Error message if the view model has an expression error -->
             <TextBlock FontWeight="DemiBold"
                        Text="{Binding ExpressionErrorMessage}"
                        Foreground="Red"
                        Visibility="{Binding ExpressionErrorMessage, Converter={StaticResource NullToCollapsedConverter}}"
                        d:Text="ExpressionErrorMessage" />
-            <TextBlock FontWeight="Light" TextWrapping="Wrap"
-                       Visibility="{Binding ExpressionErrorMessage, Converter={StaticResource NotNullToCollapsedConverter}}"
-                       Text="Property names have to be enclosed in square brackets, e.g." />
-            <TextBlock FontWeight="Light" TextWrapping="Wrap"
-                       Visibility="{Binding ExpressionErrorMessage, Converter={StaticResource NotNullToCollapsedConverter}}"
-                       Text="{Binding Example}"
-                       d:Text="Description" />
+            <!-- StackPanel with example text, only visible if the view model has an example and no expression error -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility"
+                                Value="{Binding ExpressionErrorMessage, Converter={StaticResource NotNullToCollapsedConverter}}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Example}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <TextBlock FontWeight="Light" TextWrapping="Wrap"
+                           Text="Property names have to be enclosed in square brackets, e.g." />
+                <TextBlock FontWeight="Light" TextWrapping="Wrap" Text="{Binding Example}" d:Text="Description" />
+            </StackPanel>
         </StackPanel>
     </Grid>
 </UserControl>

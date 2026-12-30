@@ -117,6 +117,10 @@ Displays a colored box on the button. This can be used to create a background fo
 
 image:Display-Item-Box.png[Display Item Box]
 
+===== Field "Filled"
+
+If this field is enabled, the box will be filled with the given color. If it is disabled, only the outline of the box will be drawn. In the screenshot above, the right (green) box is not filled, which creates a nice border effect.
+
 ===== Field "Corner Radius"
 
 The corner radius of the box. If this is empty, the box will have sharp corners. If a value is given, the corners will be rounded with the given radius.
@@ -124,6 +128,10 @@ The corner radius of the box. If this is empty, the box will have sharp corners.
 The label to the right of the input field shows the maximum possible corner radius for the given size of the box. If the given value is larger than the maximum possible corner radius, it will be clamped to the maximum. If the box has no specific size (like in the screenshot above), the maximum value depends on the size of the Stream Deck key.
 
 The corner radius can also be used to create circles, as long as the size of the box is square (see above).
+
+===== Field "Border Width"
+
+This field is only editable if the field "Filled" is disabled. It specifies the width of the outline of the box.
 
 ===== Field "Condition"
 
@@ -187,11 +195,11 @@ Their usage should be self-explanatory.
 
 Displays some static text on the button.
 
+image:Display-Item-Text.png[Display Item Text]
+
 ===== Field "Text"
 
 The text to display on the button. For multiline text, simply press Enter to create a new line.
-
-image:Display-Item-Text.png[Display Item Text]
 
 ===== Field "Condition"
 
@@ -506,7 +514,7 @@ SimHub properties can be used by putting their name into square brackets, e.g.
 * `[DataCorePlugin.Computed.Fuel_RemainingLaps]`
 * `[DataCorePlugin.GameRawData.TruckValues.CurrentValues.DashboardValues.FuelValue.Range]` (ETS2).
 
-As a practical example, one could display the property value `[DataCorePlugin.Computed.Fuel_RemainingLaps]` in white font with the condition `[DataCorePlugin.Computed.Fuel_RemainingLaps] > 3` and in red font with the condition `[DataCorePlugin.Computed.Fuel_RemainingLaps] <= 3`:
+As a practical example, one could display the property value `[DataCorePlugin.Computed.Fuel_RemainingLaps]` in white font (default color of the item) and in red font with the condition `[DataCorePlugin.Computed.Fuel_RemainingLaps] <= 3` by using a "Color" modifier:
 
 image:Example-Fuel-Low.png[Example Fuel Low]
 
