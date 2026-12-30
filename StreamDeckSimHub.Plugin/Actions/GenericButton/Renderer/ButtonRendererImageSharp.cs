@@ -21,7 +21,7 @@ using Size = SixLabors.ImageSharp.Size;
 
 namespace StreamDeckSimHub.Plugin.Actions.GenericButton.Renderer;
 
-public class ButtonRendererImageSharp : IButtonRenderer
+public partial class ButtonRendererImageSharp : IButtonRenderer
 {
     private readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly StreamDeckKeyInfo _defaultKeyInfo = StreamDeckKeyInfoBuilder.DefaultKeyInfo;
@@ -84,6 +84,9 @@ public class ButtonRendererImageSharp : IButtonRenderer
                     break;
                 case DisplayItemValue valueItem:
                     RenderValue(image, targetKeyInfo, valueItem);
+                    break;
+                case DisplayItemLinearGauge gauge:
+                    RenderLinearGauge(image, targetKeyInfo, gauge);
                     break;
                 default:
                     _logger.Warn($"({_coords})   Unknown DisplayItem type: {displayItem.GetType().Name}");

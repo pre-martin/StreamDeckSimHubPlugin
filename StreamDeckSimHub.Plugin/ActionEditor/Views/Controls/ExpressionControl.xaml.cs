@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2025 Martin Renner
+﻿// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.Windows;
@@ -9,6 +9,15 @@ namespace StreamDeckSimHub.Plugin.ActionEditor.Views.Controls;
 
 public partial class ExpressionControl : UserControl
 {
+    public static readonly DependencyProperty MinimumEditorHeightProperty = DependencyProperty.Register(
+        nameof(MinimumEditorHeight), typeof(double), typeof(ExpressionControl), new PropertyMetadata(64d));
+
+    public double MinimumEditorHeight
+    {
+        get => (double)GetValue(MinimumEditorHeightProperty);
+        set => SetValue(MinimumEditorHeightProperty, value);
+    }
+
     public ExpressionControl()
     {
         InitializeComponent();

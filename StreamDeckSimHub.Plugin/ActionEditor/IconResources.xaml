@@ -234,4 +234,19 @@
     </DrawingGroup>
     <DrawingImage Drawing="{StaticResource EmptyBoxGray}" x:Key="DiEmptyBoxGray" />
 
+    <DrawingGroup x:Key="LinearGaugeGray">
+        <GeometryDrawing Brush="#FFD0D0D0">
+            <GeometryDrawing.Geometry>
+                <RectangleGeometry Rect="2,7,20,8" RadiusX="2" RadiusY="2" />
+            </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FF808080" Geometry="M 14,7 H 4 Q 2,7 2,9 V 13 Q 2,15 4,15 H 14 Z" />
+        <GeometryDrawing Geometry="M 3,18 V 21 M 12,18 V 21 M 21,18 V 21">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FF808080" Thickness="1.5" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource LinearGaugeGray}" x:Key="DiLinearGaugeGray" />
+
 </ResourceDictionary>

@@ -456,6 +456,12 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
                     newProperties.Add(propName);
                 }
             }
+            else if (displayItem is DisplayItemLinearGauge gauge)
+            {
+                newProperties.UnionWith(gauge.Minimum.UsedProperties);
+                newProperties.UnionWith(gauge.Maximum.UsedProperties);
+                newProperties.UnionWith(gauge.Value.UsedProperties);
+            }
 
             // DisplayItem.Modifiers can contain properties.
             foreach (var modifier in displayItem.Modifiers)

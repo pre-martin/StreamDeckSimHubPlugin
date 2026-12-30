@@ -235,6 +235,36 @@ Note that the expression itself also has a function "format()" (see <<#ncalcExpr
 
 Their usage should be self-explanatory.
 
+==== Display Item "Linear Gauge"
+
+This item displays a linear gauge that can be customized using several parameters.
+
+image:Display-Item-Linear-Gauge.png[Display Item Linear Gauge]
+
+===== Fields "Gauge Min", "Gauge Max", and "Gauge Value"
+
+These fields define the range of the gauge and the current value. Negative values are allowed!
+
+===== Field "Fill From Zero"
+
+If this field is enabled, the gauge will be filled from zero to the current value. If it is disabled, the gauge will be filled from the minimum value to the current value.
+
+This is useful if you want to display a gauge that can have negative values: Negative values will be filled to the left, positive values to the right. "Gauge Min" has to be set to a negative value.
+
+===== Fields "Fill", "Gradient", "Middle Color" and "End Color"
+
+These fields define the color of the gauge. If "Gradient" is disabled, the gauge will be filled with the color defined in "Fill". If "Gradient" is enabled, the gauge will be filled with a gradient from "Fill" to "End Color", optionally with "Middle Color" as the color in the middle of the gradient.
+
+===== Fields "Show Background" and "Background Color"
+
+If enabled, the gauge will have a background with the color defined in "Background Color". This makes it possible to better visualize the gauge's full range.
+
+===== Other Fields
+
+Their usage should be self-explanatory.
+
+Using "Rotation", the gauge can be rotated to any angle.
+
 ==== Modifiers
 
 Modifiers allow to change the visual appearance of display items. Each modifier has a condition that determines whether the modifier is active or not.

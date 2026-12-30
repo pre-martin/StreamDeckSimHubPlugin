@@ -24,12 +24,15 @@
         <DataTemplate DataType="{x:Type viewModels:DisplayItemValueViewModel}">
             <local:DisplayItemValueView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:DisplayItemLinearGaugeViewModel}">
+            <local:DisplayItemLinearGaugeView />
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /> <!-- Name -->
-            <RowDefinition Height="Auto" /> <!-- Detail data -->
+            <RowDefinition Height="*" /> <!-- Detail data -->
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" MinWidth="120" />
@@ -47,7 +50,9 @@
                     Padding="0,10" Height="Auto" BorderThickness="0,1,0,0"
                     SelectedIndex="{Binding SelectedTabIndex}">
             <TabItem Header="Element">
-                <controls:DisplayItemControl />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <controls:DisplayItemControl />
+                </ScrollViewer>
             </TabItem>
             <TabItem>
                 <TabItem.Header>

@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Martin Renner
+// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
 using System.Text.Json.Serialization;
@@ -10,6 +10,7 @@ namespace StreamDeckSimHub.Plugin.Actions.GenericButton.JsonSettings;
 [JsonDerivedType(typeof(DisplayItemImageDto), typeDiscriminator: "Image")]
 [JsonDerivedType(typeof(DisplayItemTextDto), typeDiscriminator: "Text")]
 [JsonDerivedType(typeof(DisplayItemValueDto), typeDiscriminator: "Value")]
+[JsonDerivedType(typeof(DisplayItemLinearGaugeDto), typeDiscriminator: "LinearGauge")]
 public abstract class DisplayItemDto : ItemDto
 {
     public required DisplayParametersDto DisplayParameters { get; set; } = new();
