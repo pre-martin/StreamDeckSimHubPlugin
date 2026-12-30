@@ -4,7 +4,7 @@
 
 == Overview
 
-After the installation of the Plugin, a new category named "SimHub" will be available in Stream Deck. Use the actions of this category to get Stream Deck buttons, which will interact with SimHub, e.g. update their state from SimHub properties.
+After the installation of the Plugin, a new category named "Stream Deck SimHub" will be available in Stream Deck. Use the actions of this category to get Stream Deck buttons, which will interact with SimHub, e.g. update their state from SimHub properties.
 
 
 == Generic Button
