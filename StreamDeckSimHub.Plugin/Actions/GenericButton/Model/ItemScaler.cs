@@ -70,6 +70,15 @@ public class ItemScaler : IDisplayItemVisitor
         return Task.CompletedTask;
     }
 
+    public Task Visit(DisplayItemLinearGauge displayItem, IVisitorArgs? args)
+    {
+        var scalerArgs = args as ItemScalerArgs ?? new ItemScalerArgs(1, 1);
+        ScaleDisplayParameters(displayItem.DisplayParameters, scalerArgs);
+        var uniformScaleFactor = Math.Min(scalerArgs.ScaleFactorX, scalerArgs.ScaleFactorY);
+        displayItem.CornerRadius = (int)(uniformScaleFactor * displayItem.CornerRadius);
+        return Task.CompletedTask;
+    }
+
     #endregion
 }
 

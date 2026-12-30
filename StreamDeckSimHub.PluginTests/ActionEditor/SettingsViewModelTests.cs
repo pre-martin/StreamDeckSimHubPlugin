@@ -40,6 +40,7 @@ public class SettingsViewModelTests
             foreach (var iconKey in new[]
                      {
                          DisplayItemBox.UiIcon, DisplayItemImage.UiIcon, DisplayItemText.UiIcon, DisplayItemValue.UiIcon,
+                         DisplayItemLinearGauge.UiIcon,
                          CommandItemKeypress.UiIcon, CommandItemSimHubControl.UiIcon, CommandItemSimHubRole.UiIcon
                      })
             {

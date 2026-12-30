@@ -195,7 +195,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />    <!-- Name -->
                     <RowDefinition Height="Auto" />    <!-- Separator -->
-                    <RowDefinition Height="Auto" />    <!-- Editor (DataTemplate) -->
+                    <RowDefinition Height="*" />       <!-- Editor (DataTemplate) -->
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Margin="0,0,0,10">

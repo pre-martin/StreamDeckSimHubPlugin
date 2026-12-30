@@ -151,6 +151,21 @@ public class SettingsConverter(ImageManager imageManager, NCalcHandler ncalcHand
                 Font = FontToModel(valueDto.FontName, valueDto.FontSize, valueDto.FontStyle),
                 Color = Color.TryParseHex(valueDto.Color, out var color) ? color : Color.White
             },
+            DisplayItemLinearGaugeDto gaugeDto => new DisplayItemLinearGauge(
+                ExpressionToNCalcHolder(gaugeDto.Minimum, gaugeDto.MinimumShakeItDictionary),
+                ExpressionToNCalcHolder(gaugeDto.Maximum, gaugeDto.MaximumShakeItDictionary),
+                ExpressionToNCalcHolder(gaugeDto.Value, gaugeDto.ValueShakeItDictionary))
+            {
+                Fill = Color.TryParseHex(gaugeDto.Fill, out var fill) ? fill : Color.LimeGreen,
+                UseGradient = gaugeDto.UseGradient,
+                UseMiddleColor = gaugeDto.UseMiddleColor,
+                MiddleColor = Color.TryParseHex(gaugeDto.MiddleColor, out var middle) ? middle : Color.Yellow,
+                EndColor = Color.TryParseHex(gaugeDto.EndColor, out var end) ? end : Color.Red,
+                UseBackgroundColor = gaugeDto.UseBackgroundColor,
+                BackgroundColor = Color.TryParseHex(gaugeDto.BackgroundColor, out var background) ? background : Color.DimGray,
+                FillFromZero = gaugeDto.FillFromZero,
+                CornerRadius = gaugeDto.CornerRadius
+            },
             _ => null
         };
 
@@ -223,6 +238,29 @@ public class SettingsConverter(ImageManager imageManager, NCalcHandler ncalcHand
                 FontStyle = FontStyleToDto(value.Font),
                 FontSize = value.Font.Size,
                 Color = value.Color.ToHexWithoutAlpha()
+            },
+            DisplayItemLinearGauge gauge => new DisplayItemLinearGaugeDto
+            {
+                Name = model.Name,
+                DisplayParameters = DisplayParametersToDto(model.DisplayParameters),
+                Modifiers = model.Modifiers.Select(ModifierToDto).Where(dto => dto != null).ToList()!,
+                ConditionsString = model.NCalcConditionHolder.ExpressionString,
+                ConditionsShakeItDictionary = model.NCalcConditionHolder.ShakeItDictionary,
+                Minimum = gauge.Minimum.ExpressionString,
+                Maximum = gauge.Maximum.ExpressionString,
+                Value = gauge.Value.ExpressionString,
+                MinimumShakeItDictionary = gauge.Minimum.ShakeItDictionary,
+                MaximumShakeItDictionary = gauge.Maximum.ShakeItDictionary,
+                ValueShakeItDictionary = gauge.Value.ShakeItDictionary,
+                Fill = gauge.Fill.ToHexWithoutAlpha(),
+                UseGradient = gauge.UseGradient,
+                UseMiddleColor = gauge.UseMiddleColor,
+                MiddleColor = gauge.MiddleColor.ToHexWithoutAlpha(),
+                EndColor = gauge.EndColor.ToHexWithoutAlpha(),
+                UseBackgroundColor = gauge.UseBackgroundColor,
+                BackgroundColor = gauge.BackgroundColor.ToHexWithoutAlpha(),
+                FillFromZero = gauge.FillFromZero,
+                CornerRadius = gauge.CornerRadius
             },
             _ => null
         };

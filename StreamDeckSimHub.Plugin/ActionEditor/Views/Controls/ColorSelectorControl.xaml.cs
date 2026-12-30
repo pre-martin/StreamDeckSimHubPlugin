@@ -1,6 +1,7 @@
-// Copyright (C) 2025 Martin Renner
+// Copyright (C) 2026 Martin Renner
 // LGPL-3.0-or-later (see file COPYING and COPYING.LESSER)
 
+using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Input;
 using StreamDeckSimHub.Plugin.ActionEditor.Tools;
@@ -11,6 +12,15 @@ namespace StreamDeckSimHub.Plugin.ActionEditor.Views.Controls;
 
 public partial class ColorSelectorControl
 {
+    public static readonly DependencyProperty LabelTextProperty = DependencyProperty.Register(
+        nameof(LabelText), typeof(string), typeof(ColorSelectorControl), new PropertyMetadata("Color:"));
+
+    public string LabelText
+    {
+        get => (string)GetValue(LabelTextProperty);
+        set => SetValue(LabelTextProperty, value);
+    }
+
     public ColorSelectorControl()
     {
         InitializeComponent();

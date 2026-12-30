@@ -1,4 +1,5 @@
 ﻿<UserControl x:Class="StreamDeckSimHub.Plugin.ActionEditor.Views.Controls.ExpressionControl"
+             x:Name="ExpressionEditor"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -29,7 +30,8 @@
         <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Vertical">
             <TextBox x:Name="ExpressionTextBox"
                      Text="{Binding ExpressionStringDisplay, UpdateSourceTrigger=PropertyChanged}"
-                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="64" MaxHeight="200"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="200"
+                     MinHeight="{Binding MinimumEditorHeight, ElementName=ExpressionEditor}"
                      ToolTip="{Binding ExpressionToolTip}" />
             <Expander>
                 <Expander.Header>
