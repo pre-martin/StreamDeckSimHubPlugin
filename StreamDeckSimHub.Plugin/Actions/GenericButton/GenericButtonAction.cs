@@ -456,7 +456,7 @@ public class GenericButtonAction : StreamDeckAction<SettingsDto>
                     newProperties.Add(propName);
                 }
             }
-            else if (displayItem is DisplayItemLinearGauge gauge)
+            else if (displayItem is DisplayItemGauge gauge)
             {
                 newProperties.UnionWith(gauge.Minimum.UsedProperties);
                 newProperties.UnionWith(gauge.Maximum.UsedProperties);

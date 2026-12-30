@@ -249,4 +249,18 @@
     </DrawingGroup>
     <DrawingImage Drawing="{StaticResource LinearGaugeGray}" x:Key="DiLinearGaugeGray" />
 
+    <DrawingGroup x:Key="ArcGaugeGray">
+        <GeometryDrawing Geometry="M 5,19 A 10,10 0 1 1 19,19">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FFD0D0D0" Thickness="3" StartLineCap="Round" EndLineCap="Round" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M 5,19 A 10,10 0 0 1 14,2.2">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FF808080" Thickness="3" StartLineCap="Round" EndLineCap="Round" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource ArcGaugeGray}" x:Key="DiArcGaugeGray" />
+
 </ResourceDictionary>

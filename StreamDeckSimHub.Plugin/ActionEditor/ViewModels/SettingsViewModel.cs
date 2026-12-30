@@ -132,7 +132,8 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             new MenuItem { Header = DisplayItemImage.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemImage.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemImage.UiName},
             new MenuItem { Header = DisplayItemText.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemText.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemText.UiName},
             new MenuItem { Header = DisplayItemValue.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemValue.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemValue.UiName},
-            new MenuItem { Header = DisplayItemLinearGauge.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemLinearGauge.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemLinearGauge.UiName}
+            new MenuItem { Header = DisplayItemLinearGauge.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemLinearGauge.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemLinearGauge.UiName},
+            new MenuItem { Header = DisplayItemArcGauge.UiName, Icon = new Image { Source = ParentWindow.FindResource(DisplayItemArcGauge.UiIcon) as ImageSource }, Command = AddDisplayItemCommand, CommandParameter = DisplayItemArcGauge.UiName}
             // @formatter:on
         ];
         CommandItemTypes =
@@ -200,6 +201,9 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             case DisplayItemLinearGauge.UiName:
                 AddDisplayItem(DisplayItemLinearGauge.Create(_settings.KeySize));
                 break;
+            case DisplayItemArcGauge.UiName:
+                AddDisplayItem(DisplayItemArcGauge.Create(_settings.KeySize));
+                break;
         }
     }
 
@@ -220,6 +224,7 @@ public partial class SettingsViewModel : ObservableObject, IViewModel
             DisplayItemText txt => new DisplayItemTextViewModel(txt, this),
             DisplayItemValue val => new DisplayItemValueViewModel(val, this),
             DisplayItemLinearGauge gauge => new DisplayItemLinearGaugeViewModel(gauge, this),
+            DisplayItemArcGauge gauge => new DisplayItemArcGaugeViewModel(gauge, this),
             _ => throw new InvalidOperationException($"Unknown DisplayItem type: {displayItem.GetType().FullName}")
         };
     }

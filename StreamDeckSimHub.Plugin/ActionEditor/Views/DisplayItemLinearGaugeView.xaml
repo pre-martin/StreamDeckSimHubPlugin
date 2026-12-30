@@ -9,33 +9,8 @@
              d:DataContext="{d:DesignInstance Type=viewModels:DisplayItemLinearGaugeViewModel, IsDesignTimeCreatable=False}"
              d:DesignHeight="600" d:DesignWidth="750">
 
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
-    </UserControl.Resources>
-
     <StackPanel>
-        <controls:ExpressionControl DataContext="{Binding MinimumExpression}" MinimumEditorHeight="32" Margin="0,10,0,0" />
-        <controls:ExpressionControl DataContext="{Binding MaximumExpression}" MinimumEditorHeight="32" Margin="0,10,0,0" />
-        <controls:ExpressionControl DataContext="{Binding ValueExpression}" MinimumEditorHeight="32" Margin="0,10,0,0" />
-
-        <CheckBox Content="Fill From Zero" IsChecked="{Binding FillFromZero}" Margin="0,10,0,0"
-                  ToolTip="Fill between zero and the current value, within the gauge range." />
-        <controls:ColorSelectorControl DataContext="{Binding Fill}" LabelText="Fill:" />
-
-        <CheckBox Content="Gradient" IsChecked="{Binding UseGradient}" Margin="0,10,0,0" />
-        <StackPanel Visibility="{Binding UseGradient, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <CheckBox Content="Use Middle Color" IsChecked="{Binding UseMiddleColor}" Margin="0,10,0,0" />
-            <StackPanel Visibility="{Binding UseMiddleColor, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <controls:ColorSelectorControl DataContext="{Binding MiddleColor}" LabelText="Middle Color:" />
-            </StackPanel>
-            <controls:ColorSelectorControl DataContext="{Binding EndColor}" LabelText="End Color:" />
-        </StackPanel>
-
-        <CheckBox Content="Show Background" IsChecked="{Binding UseBackgroundColor}" Margin="0,10,0,0"
-                  ToolTip="Show a color behind the filled portion of the gauge." />
-        <StackPanel Visibility="{Binding UseBackgroundColor, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <controls:ColorSelectorControl DataContext="{Binding BackgroundColor}" LabelText="Background Color:" />
-        </StackPanel>
+        <controls:GaugeSettingsControl />
 
         <Grid Margin="0,10,0,0">
             <Grid.ColumnDefinitions>

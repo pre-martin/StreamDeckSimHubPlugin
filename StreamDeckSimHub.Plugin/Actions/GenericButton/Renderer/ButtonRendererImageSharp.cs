@@ -21,7 +21,7 @@ using Size = SixLabors.ImageSharp.Size;
 
 namespace StreamDeckSimHub.Plugin.Actions.GenericButton.Renderer;
 
-public partial class ButtonRendererImageSharp : IButtonRenderer
+public class ButtonRendererImageSharp : IButtonRenderer
 {
     private readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly StreamDeckKeyInfo _defaultKeyInfo = StreamDeckKeyInfoBuilder.DefaultKeyInfo;
@@ -85,8 +85,8 @@ public partial class ButtonRendererImageSharp : IButtonRenderer
                 case DisplayItemValue valueItem:
                     RenderValue(image, targetKeyInfo, valueItem);
                     break;
-                case DisplayItemLinearGauge gauge:
-                    RenderLinearGauge(image, targetKeyInfo, gauge);
+                case DisplayItemGauge gauge:
+                    RenderGauge(image, targetKeyInfo.KeySize, gauge);
                     break;
                 default:
                     _logger.Warn($"({_coords})   Unknown DisplayItem type: {displayItem.GetType().Name}");
@@ -125,11 +125,7 @@ public partial class ButtonRendererImageSharp : IButtonRenderer
             var position = boxItem.DisplayParameters.Position;
             var boundingSize = boxItem.DisplayParameters.Size ?? keyInfo.KeySize;
             var rect = new RectangleF(position.X, position.Y, boundingSize.Width, boundingSize.Height);
-            var maxCornerRadius = MathF.Min(rect.Width, rect.Height) / 2f;
-            var cornerRadius = Math.Clamp(boxItem.CornerRadius, 0f, maxCornerRadius);
-            var path = cornerRadius <= 0f
-                ? new RectangularPolygon(rect)
-                : CreateRoundedRectanglePath(rect, cornerRadius);
+            var path = ShapePaths.CreateRoundedRectangle(rect, boxItem.CornerRadius);
 
             // Rotation
             if (boxItem.DisplayParameters.Rotation == 0)
@@ -176,33 +172,64 @@ public partial class ButtonRendererImageSharp : IButtonRenderer
         }
     }
 
-    private static IPath CreateRoundedRectanglePath(RectangleF rect, float cornerRadius)
+    private void RenderGauge(Image<Rgba32> image, Size keySize, DisplayItemGauge gauge)
     {
-        var left = rect.Left;
-        var top = rect.Top;
-        var right = rect.Right;
-        var bottom = rect.Bottom;
-        var radius = Math.Clamp(cornerRadius, 0f, MathF.Min(rect.Width, rect.Height) / 2f);
-
-        if (radius <= 0f)
+        try
         {
-            return new RectangularPolygon(rect);
+            var fillRange = GetGaugeFillRange(gauge);
+            switch (gauge)
+            {
+                case DisplayItemLinearGauge linear:
+                    LinearGaugeRenderer.Render(image, keySize, linear, fillRange);
+                    break;
+                case DisplayItemArcGauge arc:
+                    ArcGaugeRenderer.Render(image, keySize, arc, fillRange);
+                    break;
+                default:
+                    _logger.Warn($"({_coords})   Unknown DisplayItem type: {gauge.GetType().Name}");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, $"({_coords})   Error rendering {gauge.GetType().Name} \"{gauge.DisplayName}\"");
+        }
+    }
+
+    private (float From, float To)? GetGaugeFillRange(DisplayItemGauge gauge)
+    {
+        var minimum = EvaluateGaugeNumber(gauge.Minimum, $"Gauge Min of \"{gauge.DisplayName}\"");
+        var maximum = EvaluateGaugeNumber(gauge.Maximum, $"Gauge Max of \"{gauge.DisplayName}\"");
+        var value = EvaluateGaugeNumber(gauge.Value, $"Value of \"{gauge.DisplayName}\"");
+        if (!double.IsFinite(minimum) || !double.IsFinite(maximum) || !double.IsFinite(value) || maximum <= minimum) return null;
+
+        var baseline = gauge.FillFromZero ? Math.Clamp(0d, minimum, maximum) : minimum;
+        value = Math.Clamp(value, minimum, maximum);
+        var from = NormalizeGaugeValue(Math.Min(value, baseline), minimum, maximum);
+        var to = NormalizeGaugeValue(Math.Max(value, baseline), minimum, maximum);
+        return to > from ? (from, to) : null;
+    }
+
+    private double EvaluateGaugeNumber(NCalcHolder holder, string loggingContext)
+    {
+        // The expression editor keeps the last valid compiled expression while the new input is invalid.
+        if (holder.NCalcExpression?.ExpressionString != holder.ExpressionString) return double.NaN;
+
+        var value = _conditionEvaluator.Evaluate(holder, loggingContext);
+        return value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal
+            ? Convert.ToDouble(value, CultureInfo.InvariantCulture)
+            : double.NaN;
+    }
+
+    private static float NormalizeGaugeValue(double value, double minimum, double maximum)
+    {
+        // Subtracting two finite endpoints with opposite signs can overflow.
+        if (double.IsPositiveInfinity(maximum - minimum))
+        {
+            return (float)((value / 2 - minimum / 2) / (maximum / 2 - minimum / 2));
         }
 
-        var pathBuilder = new PathBuilder();
-        pathBuilder.StartFigure();
-        pathBuilder.MoveTo(new PointF(left + radius, top));
-        pathBuilder.LineTo(right - radius, top);
-        pathBuilder.ArcTo(radius, radius, 0, false, true, new PointF(right, top + radius));
-        pathBuilder.LineTo(right, bottom - radius);
-        pathBuilder.ArcTo(radius, radius, 0, false, true, new PointF(right - radius, bottom));
-        pathBuilder.LineTo(left + radius, bottom);
-        pathBuilder.ArcTo(radius, radius, 0, false, true, new PointF(left, bottom - radius));
-        pathBuilder.LineTo(left, top + radius);
-        pathBuilder.ArcTo(radius, radius, 0, false, true, new PointF(left + radius, top));
-        pathBuilder.CloseFigure();
-
-        return pathBuilder.Build();
+        return (float)((value - minimum) / (maximum - minimum));
     }
 
     /// <summary>

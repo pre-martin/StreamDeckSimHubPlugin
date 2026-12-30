@@ -235,6 +235,7 @@ Note that the expression itself also has a function "format()" (see <<#ncalcExpr
 
 Their usage should be self-explanatory.
 
+[#displayItemLinearGauge]
 ==== Display Item "Linear Gauge"
 
 This item displays a linear gauge that can be customized using several parameters.
@@ -264,6 +265,14 @@ If enabled, the gauge will have a background with the color defined in "Backgrou
 Their usage should be self-explanatory.
 
 Using "Rotation", the gauge can be rotated to any angle.
+
+==== Display Item "Arc Gauge"
+
+This item displays a customizable arc gauge.
+
+image:Display-Item-Arc-Gauge.png[Display Item Arc Gauge]
+
+This item basically works like the linear gauge, but it is drawn as an arc instead of a straight line. The arc can be rotated to any angle, and the start and end angles can be configured. Please see the section <<#displayItemLinearGauge>> above for details.
 
 ==== Modifiers
 

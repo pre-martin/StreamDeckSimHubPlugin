@@ -79,6 +79,15 @@ public class ItemScaler : IDisplayItemVisitor
         return Task.CompletedTask;
     }
 
+    public Task Visit(DisplayItemArcGauge displayItem, IVisitorArgs? args)
+    {
+        var scalerArgs = args as ItemScalerArgs ?? new ItemScalerArgs(1, 1);
+        ScaleDisplayParameters(displayItem.DisplayParameters, scalerArgs);
+        var uniformScaleFactor = Math.Min(scalerArgs.ScaleFactorX, scalerArgs.ScaleFactorY);
+        displayItem.Thickness = Math.Max(1, (int)(uniformScaleFactor * displayItem.Thickness));
+        return Task.CompletedTask;
+    }
+
     #endregion
 }
 
