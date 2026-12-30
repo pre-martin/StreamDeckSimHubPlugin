@@ -20,7 +20,7 @@ public partial class ExpressionControlViewModel : ObservableObject
     [ObservableProperty] private NCalcHolder _nCalcHolder;
     [ObservableProperty] private string _expressionStringDisplay = string.Empty;
     public required string ExpressionToolTip { get; init; }
-    public required string Example { get; init; }
+    public required string? Example { get; init; }
     public required Func<string, Task<IList<Profile>>> FetchShakeItProfilesCallback { get; init; }
 
     [ObservableProperty] private string? _expressionErrorMessage;
