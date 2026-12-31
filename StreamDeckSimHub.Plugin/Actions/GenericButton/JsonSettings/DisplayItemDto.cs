@@ -11,6 +11,7 @@ namespace StreamDeckSimHub.Plugin.Actions.GenericButton.JsonSettings;
 [JsonDerivedType(typeof(DisplayItemTextDto), typeDiscriminator: "Text")]
 [JsonDerivedType(typeof(DisplayItemValueDto), typeDiscriminator: "Value")]
 [JsonDerivedType(typeof(DisplayItemLinearGaugeDto), typeDiscriminator: "LinearGauge")]
+[JsonDerivedType(typeof(DisplayItemArcGaugeDto), typeDiscriminator: "ArcGauge")]
 public abstract class DisplayItemDto : ItemDto
 {
     public required DisplayParametersDto DisplayParameters { get; set; } = new();

@@ -21,4 +21,5 @@ public interface IDisplayItemVisitor
     Task Visit(DisplayItemText displayItem, IVisitorArgs? args);
     Task Visit(DisplayItemValue displayItem, IVisitorArgs? args);
     Task Visit(DisplayItemLinearGauge displayItem, IVisitorArgs? args);
+    Task Visit(DisplayItemArcGauge displayItem, IVisitorArgs? args);
 }
